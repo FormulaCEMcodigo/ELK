@@ -8,16 +8,6 @@ Estrutura do repositório
 
 Cada produto fica em uma pasta própria na raiz, com o nome do produto em MAIÚSCULAS e sem espaços nem acentos.
 
-ELK/
-├── README.md
-├── EXPANDER/          <- projeto STM32 (Sensor Module / expansor)
-│   ├── Core/
-│   ├── Drivers/
-│   ├── *.ioc
-│   └── README.md      <- o que é, como compilar, pinagem, versão
-├── NOME_DO_PROJETO/
-│   └── ...
-
 Regras da estrutura:
 
 Uma pasta por produto. Não misture dois projetos na mesma pasta.
