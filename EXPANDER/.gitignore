@@ -39,12 +39,16 @@ _backup*/
 # ---------------------------------------------------------------------------
 app/.venv/
 app/build/
-app/dist/
+# app/dist: tudo fora, MENOS o executável do configurador, que fica no
+# repositório para quem só vai usar o app (precisa ser "dist/*" e não
+# "dist/": o git não reabre um arquivo de dentro de uma pasta ignorada)
+app/dist/*
 # gerado pelo PyInstaller a cada build
 *.spec
 __pycache__/
 *.pyc
 *.exe
+!app/dist/ConfiguradorSensorModule.exe
 
 # ---------------------------------------------------------------------------
 # Sistema operacional / editores

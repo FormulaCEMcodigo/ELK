@@ -31,7 +31,7 @@ python -m venv .venv
 powershell -ExecutionPolicy Bypass -File gerar_exe.ps1
 ```
 
-O `.exe` sai em `app\dist\` (não vai para o git).
+O `.exe` sai em `app\dist\`. A versão pronta já está no repositório (`app/dist/ConfiguradorSensorModule.exe`, único executável liberado no `.gitignore`): quem só vai usar o app não precisa do Python. Se ele não abrir, veja [Se o executável não abrir](MANUAL_DE_USO.md#se-o-executável-não-abrir).
 
 ## Estrutura
 

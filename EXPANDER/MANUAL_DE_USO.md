@@ -24,7 +24,7 @@ O app nunca grava o firmware. O firmware continua sendo gravado pela CubeIDE.
 
 1. Um **ST-Link** (V2, V2-1 ou V3).
 2. O **driver do ST-Link** no Windows (pacote STSW-LINK009 da ST). Quem já usa a CubeIDE ou o CubeProgrammer já tem.
-3. O arquivo **ConfiguradorSensorModule.exe** (pasta `app\dist`). Não precisa instalar nada.
+3. O arquivo **ConfiguradorSensorModule.exe**, em `EXPANDER\app\dist` no repositório. Não precisa instalar nada. Se ele não abrir, veja [Se o executável não abrir](#se-o-executável-não-abrir).
 4. A placa com o **firmware 2.3.1** (versões mais antigas funcionam com menos recursos).
 
 **Ligação do ST-Link na placa:**
@@ -47,6 +47,51 @@ Se a placa já está ligada no carro ou na bancada, não ligue o 3.3V do ST-Link
 | 2.2 | Filtro de Kalman, leitura de pulsos em Hz |
 | 2.1 | Conversão NTC (MTE-4053) |
 | 2.0 | Configuração pelo app |
+
+## Se o executável não abrir
+
+Tente nesta ordem.
+
+**1. Aviso do Windows ("O Windows protegeu o computador").** O `.exe` não tem assinatura digital, então o SmartScreen bloqueia na primeira vez. Clique em **Mais informações › Executar assim mesmo**.
+
+**2. Antivírus apagou ou bloqueou o arquivo.** Alguns antivírus desconfiam de programas feitos com PyInstaller. Restaure o arquivo da quarentena ou libere a pasta `app\dist`.
+
+**3. Rodar direto pelo código (sem o `.exe`).** Precisa do **Python 3.13** ([python.org](https://www.python.org/downloads/)); na instalação, marque **"Add python.exe to PATH"**. Depois, num PowerShell dentro da pasta `EXPANDER\app`:
+
+Só na primeira vez (cria o ambiente e baixa as bibliotecas, ~5 min):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+Para abrir o app (sempre que for usar):
+
+```powershell
+.venv\Scripts\python -m configurador
+```
+
+Para testar sem placa (simulador):
+
+```powershell
+.venv\Scripts\python -m configurador --simulador
+```
+
+Para gerar um `.exe` novo nesse computador (sai em `app\dist`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File gerar_exe.ps1
+```
+
+**Erros comuns nesses comandos:**
+
+| Erro | O que fazer |
+| --- | --- |
+| `python` não é reconhecido | Python não está no PATH: reinstale marcando "Add python.exe to PATH", ou use `py` no lugar de `python` |
+| `No module named configurador` | O PowerShell não está na pasta `EXPANDER\app`. Entre nela com `cd` |
+| Falha no `pip install` | Confira a internet e a versão do Python (`python --version` deve mostrar 3.13) |
+| `gerar_exe.ps1` bloqueado por política de execução | Use o comando exatamente como acima, com `-ExecutionPolicy Bypass` |
+| App abre mas não acha o ST-Link | Instale o driver STSW-LINK009 (seção [O que você precisa](#o-que-você-precisa)) |
 
 ## Gravar o firmware pela CubeIDE
 
