@@ -254,7 +254,7 @@ O app (ou o STM32CubeProgrammer) também pode gravar os 96 bytes direto em `0x08
 - **`Core/Src/config.c`**: valores de fábrica (`Config_Padrao`), validação, CRC32, leitura no boot (`Config_Carregar`), gravação e apagamento da flash e caixa de comandos (`Config_ProcessarComandos`).
 - **`tools/gerar_config.py`**: gera o `.bin` de configuração e serve de referência para o app.
 - **`docs/CONFIGURACAO_VIA_STLINK.md`**: este documento.
-- **`_backup_original_2026-11-30/`**: cópia do `main.c` e do `.ld` originais.
+- **`_backup_original_2026-11-30/`** (só local, fora do git): cópia do `main.c` e do `.ld` originais. No repositório ELK, as versões originais estão no histórico do git (commit `1182aa3`).
 
 ### `STM32F103C8TX_FLASH.ld`
 - `FLASH` passou de 64K para 63K; nova região `CONFIG` (1K em `0x0800FC00`).
@@ -336,7 +336,7 @@ O buffer `adc_buffer` é declarado pro maior caso (64 × 10 × 2 = 1280 posiçõ
 
 - **Antes:** 239,5 ciclos, o que aguentaria uma fonte de até ~250 kΩ (exagero pra 14,5 kΩ). A varredura dos 10 canais levava 210 µs, e o limite era **~4,7 kHz**.
 - **v2.2:** **71,5 ciclos**, no `.ioc` e no código gerado. Pela fórmula do datasheet do F103 (R_AIN < Ts ÷ (f_ADC · C_ADC · ln 2¹⁴) − R_ADC), isso aguenta até ~76 kΩ: 5× de margem pras entradas da placa, que ainda têm 22 nF no pino. A varredura cai pra 70 µs e o limite sobe pra **~14,3 kHz**. **Qualquer timer até 5 kHz fica com quase 3× de folga.**
-- O backup do `.ioc` anterior está em `_backup_original_2026-11-30/`.
+- O backup do `.ioc` anterior está em `_backup_original_2026-11-30/` (só local; no git, veja o histórico do `Sensor Module.ioc`).
 - O app mostra a taxa e o limite no Diagnóstico, e avisa em vermelho se o timer passar dele.
 
 **Carga da CPU:** cada bloco precisa ser processado antes de o DMA terminar a outra metade do buffer, ou seja, em menos de ~10 ms. O firmware cronometra esse processamento com o contador de ciclos do Cortex-M3 (DWT) e publica a média e o pico do último segundo. O Diagnóstico do app mostra isso e fica vermelho acima de 70 %. Ao subir a taxa (mais amostras por bloco, mais trabalho), confira esse número. A parte mais pesada é a média truncada, porque ordena as amostras.
@@ -365,7 +365,7 @@ A configuração continua na versão 2, com o mesmo layout: só ganhou valores n
 
 ### Firmware 2.3: tabelas personalizadas, prévia da CAN e taxa pelo app
 
-**Arquivos novos:** `Core/Inc/tabelas.h` + `Core/Src/tabelas.c` (firmware) e `app/configurador/tabelas.py` (app). O `.ld` antigo está em `_backup_original_2026-11-30/STM32F103C8TX_FLASH.ld.v22`.
+**Arquivos novos:** `Core/Inc/tabelas.h` + `Core/Src/tabelas.c` (firmware) e `app/configurador/tabelas.py` (app). O `.ld` antigo está em `_backup_original_2026-11-30/STM32F103C8TX_FLASH.ld.v22` (só local; no git, veja o histórico do `.ld`).
 
 #### Tabelas personalizadas
 - **Onde ficam:** 8 slots na flash, a partir de `0x0800DC00`, com **uma tabela por página de 1 KB**. A flash só apaga página inteira, então gravar ou apagar uma tabela nunca mexe nas outras. Uma página apagada (`0xFF…`) é um slot vazio.

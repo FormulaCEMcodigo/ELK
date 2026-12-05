@@ -1,3 +1,10 @@
+# .gitignore do EXPANDER (Módulo Expansor de Sensores)
+# Regra geral: só entra no git o que é escrito à mão ou necessário para
+# compilar. Tudo que a CubeIDE, o PyInstaller ou o Python geram fica fora.
+
+# ---------------------------------------------------------------------------
+# Firmware: saída da compilação (STM32CubeIDE)
+# ---------------------------------------------------------------------------
 Debug/
 Release/
 *.o
@@ -7,10 +14,43 @@ Release/
 *.list
 *.su
 *.cyclo
+*.bin
+*.hex
+*.srec
 
-# App do PC (Python): ambiente virtual e arquivos gerados pelo PyInstaller
+# ---------------------------------------------------------------------------
+# STM32CubeIDE: arquivos locais de cada computador (a IDE recria sozinha)
+# ---------------------------------------------------------------------------
+# configuração de debug, tem caminhos da sua máquina
+*.launch
+# cache do indexador
+.settings/language.settings.xml
+# estado da janela de registradores
+.settings/com.st.stm32cube.ide.mcu.sfrview.prefs
+*.log
+
+# Backups locais (o histórico do git já guarda as versões anteriores)
+_backup*/
+*.orig
+*.bak
+
+# ---------------------------------------------------------------------------
+# App do PC (Python)
+# ---------------------------------------------------------------------------
 app/.venv/
 app/build/
 app/dist/
+# gerado pelo PyInstaller a cada build
+*.spec
 __pycache__/
 *.pyc
+*.exe
+
+# ---------------------------------------------------------------------------
+# Sistema operacional / editores
+# ---------------------------------------------------------------------------
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

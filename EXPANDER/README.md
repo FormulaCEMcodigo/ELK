@@ -40,6 +40,5 @@ EXPANDER/
 ├── Core/, Drivers/, *.ioc, *.ld   projeto da STM32CubeIDE (firmware)
 ├── app/                           app configurador (Python + PySide6 + pyOCD)
 ├── docs/                          documentação técnica
-├── tools/                         gerador da tabela NTC
-└── _backup_original_2026-11-30/   arquivos originais antes da v2 (.ld, .ioc, main.c)
+└── tools/                         gerador da tabela NTC
 ```
