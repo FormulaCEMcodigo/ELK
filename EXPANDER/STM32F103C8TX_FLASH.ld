@@ -41,11 +41,50 @@ _estack = ORIGIN(RAM) + LENGTH(RAM); /* end of "RAM" Ram type memory */
 _Min_Heap_Size = 0x200; /* required amount of heap */
 _Min_Stack_Size = 0x400; /* required amount of stack */
 
-/* Memories definition */
+/* Memories definition
+ *
+ * ALTERADO NA VERSÃO 2.0 DO FIRMWARE (configuração via ST-Link)
+ * -------------------------------------------------------------
+ * Original:  RAM = 20K  |  FLASH = 64K
+ *
+ * O chip continua tendo 64 KB de flash e 20 KB de RAM; o que muda é que dois
+ * pedaços deixam de estar disponíveis para o compilador colocar código/variáveis:
+ *
+ *  - CONFIG: a última página da flash (1 KB em 0x0800FC00) guarda a struct
+ *    ConfigModulo (ver Core/Inc/config.h). Tirando-a da região FLASH, o linker
+ *    nunca coloca código ali; se o programa crescer até esse ponto, o build
+ *    falha com "region FLASH overflowed" em vez de sobrescrever a config.
+ *
+ *  - LIVE: os últimos 256 bytes da RAM (0x20004F00) guardam a struct AreaAoVivo,
+ *    que o app do PC lê pelo SWD. Ter endereço fixo dispensa o app de ler o .elf.
+ *    A pilha (_estack, acima) é calculada a partir do fim da região RAM, então
+ *    ela passa automaticamente a começar em 0x20004F00 e cresce para baixo, sem
+ *    invadir a área LIVE.
+ *
+ * ALTERADO NA VERSÃO 2.3 (tabelas personalizadas e prévia da CAN)
+ * ----------------------------------------------------------------
+ *  - TABELAS: 8 páginas de flash (8 KB em 0x0800DC00) logo abaixo da CONFIG. Cada
+ *    página guarda UMA tabela de conversão criada pelo app (TabelaFlash em
+ *    tabelas.h). Uma tabela por página porque a flash só apaga página inteira:
+ *    assim gravar ou apagar uma tabela nunca mexe nas outras. FLASH caiu de 63K
+ *    para 55K (o firmware usa ~26K).
+ *  - TROCA: 2 KB de RAM em 0x20004700, logo abaixo da LIVE. O app escreve ali a
+ *    tabela a gravar (o firmware valida e grava na flash) e o firmware deixa ali
+ *    uma cópia dos últimos quadros CAN enviados (prévia no app). A pilha passa a
+ *    começar em 0x20004700 e cresce para baixo, sem tocar a TROCA.
+ *
+ * Os endereços abaixo PRECISAM bater com CONFIG_FLASH_ENDERECO, LIVE_RAM_ENDERECO
+ * (config.h), TABELAS_FLASH_ENDERECO e TROCA_RAM_ENDERECO (tabelas.h); os ASSERT
+ * no fim deste arquivo conferem isso na hora de linkar.
+ */
 MEMORY
 {
-  RAM    (xrw)    : ORIGIN = 0x20000000,   LENGTH = 20K
-  FLASH    (rx)    : ORIGIN = 0x8000000,   LENGTH = 64K
+  RAM     (xrw)   : ORIGIN = 0x20000000,   LENGTH = 20K - 256 - 2K
+  TROCA   (rw)    : ORIGIN = 0x20004700,   LENGTH = 2K
+  LIVE    (rw)    : ORIGIN = 0x20004F00,   LENGTH = 256
+  FLASH   (rx)    : ORIGIN = 0x8000000,    LENGTH = 55K
+  TABELAS (r)     : ORIGIN = 0x0800DC00,   LENGTH = 8K
+  CONFIG  (r)     : ORIGIN = 0x0800FC00,   LENGTH = 1K
 }
 
 /* Sections */
@@ -172,6 +211,46 @@ SECTIONS
     . = . + _Min_Stack_Size;
     . = ALIGN(8);
   } >RAM
+
+  /* [v2.0] Área ao vivo: recebe a variável g_live (config.c), declarada com
+   * __attribute__((section(".live_data"))).
+   * NOLOAD = o startup não copia nem zera esta seção; o firmware inicializa a
+   * área em Config_Carregar(). KEEP impede que o linker a descarte caso o
+   * otimizador ache que ninguém lê (quem lê é o app, por fora). */
+  .live_data (NOLOAD) :
+  {
+    __live_start = .;
+    KEEP(*(.live_data))
+    KEEP(*(.live_data*))
+    __live_end = .;
+  } >LIVE
+
+  /* [v2.3] Área de troca app <-> firmware (tabela a gravar + espelho da CAN).
+   * NOLOAD + KEEP pelos mesmos motivos da .live_data. */
+  .troca (NOLOAD) :
+  {
+    __troca_start = .;
+    KEEP(*(.troca))
+    KEEP(*(.troca*))
+    __troca_end = .;
+  } >TROCA
+
+  __tabelas_flash_start = ORIGIN(TABELAS);
+  ASSERT(__troca_start == 0x20004700, "TROCA fora de 0x20004700: atualize tabelas.h e o app")
+  ASSERT(__tabelas_flash_start == 0x0800DC00, "TABELAS fora de 0x0800DC00: atualize tabelas.h e o app")
+  ASSERT(ORIGIN(FLASH) + LENGTH(FLASH) <= ORIGIN(TABELAS), "codigo invadindo a area das tabelas")
+
+  /* [v2.0] Símbolos com o início da página de configuração, úteis no .map
+   * para conferência. Nada é colocado na região CONFIG pelo linker: o conteúdo
+   * é gravado em tempo de execução (pelo firmware ou pelo app). */
+  __config_flash_start = ORIGIN(CONFIG);
+  __config_flash_end   = ORIGIN(CONFIG) + LENGTH(CONFIG);
+
+  /* [v2.0] Travas: se alguém mudar os endereços aqui sem mudar config.h
+   * (ou vice-versa), o build falha com a mensagem abaixo. */
+  ASSERT(__live_start == 0x20004F00, "LIVE fora de 0x20004F00: atualize config.h e o app")
+  ASSERT(__config_flash_start == 0x0800FC00, "CONFIG fora de 0x0800FC00: atualize config.h e o app")
+  ASSERT(ORIGIN(FLASH) + LENGTH(FLASH) <= ORIGIN(CONFIG), "codigo invadindo a pagina de configuracao")
 
   /* Remove information from the compiler libraries */
   /DISCARD/ :

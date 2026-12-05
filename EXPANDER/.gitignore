@@ -7,3 +7,10 @@ Release/
 *.list
 *.su
 *.cyclo
+
+# App do PC (Python): ambiente virtual e arquivos gerados pelo PyInstaller
+app/.venv/
+app/build/
+app/dist/
+__pycache__/
+*.pyc
